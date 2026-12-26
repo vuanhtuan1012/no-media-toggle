@@ -5,6 +5,15 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -53,10 +62,56 @@ fun setNoMedia(context: Context, uri: Uri, active: Boolean): Boolean {
     return false
 }
 
+private val Teal = Color(0xFF00695C)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { Screen(this) } }
+        // Light status bar icons on top of the teal header
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        val colors = lightColorScheme(
+            primary = Teal,
+            background = Color(0xFFF3F7F6),
+            onSurfaceVariant = Color(0xFF4F605D)
+        )
+        setContent { MaterialTheme(colorScheme = colors) { Screen(this) } }
+    }
+}
+
+@Composable
+fun Header() {
+    Row(
+        Modifier.fillMaxWidth().background(Teal).statusBarsPadding().padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(painterResource(R.drawable.ic_eye_off), contentDescription = null)
+        Spacer(Modifier.width(12.dp))
+        Text("NoMedia Toggle", color = Color.White, style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+fun FolderCard(folder: Folder, enabled: Boolean, onToggle: (Boolean) -> Unit, onRemove: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(folder.path, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (folder.active) "Media hidden" else "Media visible",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Switch(checked = folder.active, enabled = enabled, onCheckedChange = onToggle)
+            TextButton(
+                onClick = onRemove,
+                enabled = enabled,
+                modifier = Modifier.semantics { contentDescription = "Remove ${folder.path}" }
+            ) { Text("×", style = MaterialTheme.typography.titleLarge) }
+        }
     }
 }
 
@@ -90,38 +145,38 @@ fun Screen(context: Context) {
         }
     }
 
-    Scaffold { padding ->
-        Column(Modifier.padding(padding).padding(16.dp).fillMaxSize()) {
-            Button(onClick = { picker.launch(null) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Choose folder")
-            }
+    Scaffold(
+        topBar = { Header() },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { picker.launch(null) },
+                containerColor = Teal,
+                contentColor = Color.White
+            ) { Text("+ Add folder") }
+        }
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            LazyColumn {
+            if (!busy && folders.isEmpty()) {
+                Text("No folders yet. Tap + Add folder.", Modifier.padding(16.dp))
+            }
+            LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 items(folders, key = { it.uri.toString() }) { folder ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(folder.path)
-                            Text(
-                                if (folder.active) "Active (media hidden)" else "Inactive (media visible)",
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        Switch(
-                            checked = folder.active,
-                            enabled = !busy,
-                            onCheckedChange = { on -> run { setNoMedia(context, folder.uri, on) } }
-                        )
-                        TextButton(enabled = !busy, onClick = {
+                    FolderCard(
+                        folder = folder,
+                        enabled = !busy,
+                        onToggle = { on -> run { setNoMedia(context, folder.uri, on) } },
+                        onRemove = {
                             run {
                                 context.contentResolver
                                     .releasePersistableUriPermission(folder.uri, ACCESS)
                                 true
                             }
-                        }) { Text("Remove") }
-                    }
+                        }
+                    )
                 }
             }
         }
