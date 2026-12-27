@@ -151,7 +151,9 @@ fun Screen(context: Context) {
     var folders by remember { mutableStateOf(emptyList<Folder>()) }
     var busy by remember { mutableStateOf(true) }
 
-    fun run(action: () -> Boolean = { true }) {
+    var confirmShowAll by remember { mutableStateOf(false) }
+
+    fun run(failure: () -> String = { "Operation failed" }, action: () -> Boolean = { true }) {
         busy = true
         scope.launch {
             val (ok, list) = withContext(Dispatchers.IO) {
@@ -160,7 +162,7 @@ fun Screen(context: Context) {
             }
             folders = list
             busy = false
-            if (!ok) Toast.makeText(context, "Operation failed", Toast.LENGTH_SHORT).show()
+            if (!ok) Toast.makeText(context, failure(), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -173,6 +175,32 @@ fun Screen(context: Context) {
             context.contentResolver.takePersistableUriPermission(uri, ACCESS)
             true
         }
+    }
+
+    fun setAll(active: Boolean) {
+        val targets = folders
+        var updated = 0
+        run(failure = { "$updated of ${targets.size} updated" }) {
+            // One failing folder must not stop the others
+            updated = targets.count {
+                runCatching { setNoMedia(context, it.uri, active) }.getOrDefault(false)
+            }
+            updated == targets.size
+        }
+    }
+
+    if (confirmShowAll) {
+        AlertDialog(
+            onDismissRequest = { confirmShowAll = false },
+            title = { Text("Show all media?") },
+            text = { Text("Media in all ${folders.size} folders will become visible in gallery apps.") },
+            confirmButton = {
+                Button(onClick = { confirmShowAll = false; setAll(false) }) { Text("Show all") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmShowAll = false }) { Text("Cancel") }
+            }
+        )
     }
 
     Scaffold(
@@ -190,8 +218,23 @@ fun Screen(context: Context) {
             if (!busy && folders.isEmpty()) {
                 Text("No folders yet. Tap + Add folder.", Modifier.padding(16.dp))
             }
+            if (folders.isNotEmpty()) {
+                val hidden = folders.count { it.active }
+                val allHidden = hidden == folders.size
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("$hidden of ${folders.size} hidden")
+                    OutlinedButton(
+                        enabled = !busy,
+                        onClick = { if (allHidden) confirmShowAll = true else setAll(true) }
+                    ) { Text(if (allHidden) "Show all" else "Hide all") }
+                }
+            }
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(folders, key = { it.uri.toString() }) { folder ->
