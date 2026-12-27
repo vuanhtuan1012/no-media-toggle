@@ -24,6 +24,7 @@ jobs:
           gradle assembleRelease
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VERSION_NAME: ${{ github.ref_name }}
       - name: Publish release
         run: |
           cp app/build/outputs/apk/release/app-release.apk "no-media-toggle-$GITHUB_REF_NAME.apk"

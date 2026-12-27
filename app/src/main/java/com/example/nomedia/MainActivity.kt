@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +33,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val NOMEDIA = ".nomedia"
+private const val RELEASES_URL = "https://github.com/vuanhtuan1012/nomedia-toggle/releases/latest"
 private const val ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION or
         Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
@@ -78,15 +80,43 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+fun openReleases(context: Context) {
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL)))
+    }.onFailure {
+        Toast.makeText(context, "No browser found", Toast.LENGTH_SHORT).show()
+    }
+}
+
 @Composable
 fun Header() {
+    val context = LocalContext.current
+    val version = remember {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    }
     Row(
         Modifier.fillMaxWidth().background(Teal).statusBarsPadding().padding(20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(painterResource(R.drawable.ic_eye_off), contentDescription = null)
         Spacer(Modifier.width(12.dp))
-        Text("NoMedia Toggle", color = Color.White, style = MaterialTheme.typography.titleLarge)
+        Column(Modifier.weight(1f)) {
+            Text("NoMedia Toggle", color = Color.White, style = MaterialTheme.typography.titleLarge)
+            Text("Version $version", color = Color.White, style = MaterialTheme.typography.bodySmall)
+        }
+        // Opens the browser, so the app itself needs no INTERNET permission
+        FilledIconButton(
+            onClick = { openReleases(context) },
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = Color.White.copy(alpha = 0.18f)
+            )
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_update),
+                contentDescription = "Check for updates",
+                tint = Color.White
+            )
+        }
     }
 }
 

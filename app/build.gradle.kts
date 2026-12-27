@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Release builds pass the git tag (e.g. v1.2 or v1.2.1); other builds get "dev"
+val tag = System.getenv("VERSION_NAME")?.removePrefix("v")
+val parts = tag?.split(".")?.map { it.toInt() }.orEmpty()
+
 android {
     namespace = "com.example.nomedia"
     compileSdk = 35
@@ -11,8 +15,10 @@ android {
         applicationId = "com.example.nomedia"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        // 1.2.1 -> 10201
+        versionCode = if (tag == null) 1 else
+            parts[0] * 10000 + parts.getOrElse(1) { 0 } * 100 + parts.getOrElse(2) { 0 }
+        versionName = tag ?: "dev"
     }
     signingConfigs {
         create("release") {
