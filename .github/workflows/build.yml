@@ -2,9 +2,13 @@
 # @Date:   2026-12-26 22:59:14
 # @Email:  anh-tuan.vu@outlook.com
 # @Last Modified by:   VU Anh Tuan
-# @Last Modified time: 2026-12-27 00:18:30
+# @Last Modified time: 2026-12-27 12:26:13
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
