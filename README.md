@@ -5,8 +5,9 @@ A mini Android app that hides or shows the media in a folder.
 This app is a product of **vibe coding with [Claude](https://claude.ai)**.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Illustration of the NoMedia Toggle main screen" width="300">
-  <img src="docs/screenshot-show-all.png" alt="Illustration of the Show all confirmation" width="300">
+  <img src="docs/screenshot-visible.png" alt="Illustration with all media visible" width="240">
+  <img src="docs/screenshot.png" alt="Illustration of the NoMedia Toggle main screen" width="240">
+  <img src="docs/screenshot-show-all.png" alt="Illustration of the Show all confirmation" width="240">
 </p>
 
 - [Highlights](#highlights)

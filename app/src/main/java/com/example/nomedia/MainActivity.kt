@@ -89,7 +89,7 @@ fun openReleases(context: Context) {
 }
 
 @Composable
-fun Header() {
+fun Header(allHidden: Boolean, enabled: Boolean, onEyeClick: () -> Unit) {
     val context = LocalContext.current
     val version = remember {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
@@ -98,8 +98,14 @@ fun Header() {
         Modifier.fillMaxWidth().background(Teal).statusBarsPadding().padding(20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(painterResource(R.drawable.ic_eye_off), contentDescription = null)
-        Spacer(Modifier.width(12.dp))
+        // Slashed eye only when every folder is hidden
+        IconButton(onClick = onEyeClick, enabled = enabled) {
+            Image(
+                painterResource(if (allHidden) R.drawable.ic_eye_off else R.drawable.ic_eye),
+                contentDescription = if (allHidden) "Show all" else "Hide all"
+            )
+        }
+        Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f)) {
             Text("NoMedia Toggle", color = Color.White, style = MaterialTheme.typography.titleLarge)
             Text("Version $version", color = Color.White, style = MaterialTheme.typography.bodySmall)
@@ -204,7 +210,14 @@ fun Screen(context: Context) {
     }
 
     Scaffold(
-        topBar = { Header() },
+        topBar = {
+            val everythingHidden = folders.isNotEmpty() && folders.all { it.active }
+            Header(
+                allHidden = everythingHidden,
+                enabled = !busy && folders.isNotEmpty(),
+                onEyeClick = { if (everythingHidden) confirmShowAll = true else setAll(true) }
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { picker.launch(null) },
