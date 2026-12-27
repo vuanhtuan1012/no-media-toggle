@@ -1,4 +1,4 @@
-# No Media Toggle  <!-- omit in toc -->
+# NoMedia Toggle  <!-- omit in toc -->
 
 A mini Android app that hides or shows the media in a folder.
 
