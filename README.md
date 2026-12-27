@@ -1,46 +1,37 @@
 # No Media Toggle  <!-- omit in toc -->
 
-A small Android app that hides or shows the media in a folder by adding or removing its `.nomedia` file.
+A mini Android app that hides or shows the media in a folder.
 
-- [Features](#features)
-- [Requirements](#requirements)
-- [Build](#build)
-  - [GitHub Actions](#github-actions)
-  - [Android Studio](#android-studio)
+This app is a product of **vibe coding with [Claude](https://claude.ai)**.
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="Illustration of the NoMedia Toggle main screen" width="300">
+</p>
+
+- [Highlights](#highlights)
+- [Install](#install)
 - [Usage](#usage)
 - [Limitations](#limitations)
 
 
-## Features
+## Highlights
 
-- Pick folders with the system folder picker.
-- Switch **Active**: creates `.nomedia` in the folder.
-- Switch **Inactive**: deletes `.nomedia` if it exists.
-- Remembers the selected folders between launches.
-- Uses the Storage Access Framework, so no all-files access permission is needed.
+- **No permissions requested.** The app can only access the folders you pick with the system folder picker.
+- **No background activity.** It has no services or scheduled jobs and works only while you use it.
+- **Simple.** One screen, one switch per folder.
 
-## Requirements
+## Install
 
-- Android 8.0 (API 26) or later.
-
-## Build
-
-### GitHub Actions
-
-Every push runs the **Build APK** workflow. It can also be started manually from the **Actions** tab. Download `NoMediaToggle-apk` from the run's **Artifacts** section and install `app-debug.apk` on your device.
-
-### Android Studio
-
-Open the project, wait for Gradle sync, then run the `app` configuration.
+Download the latest APK from the [Releases](../../releases) page and open it on your device. Android may ask you to allow installs from this source. Requires Android 8.0 or later.
 
 ## Usage
 
-1. Tap **Choose folder** and grant access.
-2. Turn the switch on to hide media, or off to show it again.
-3. Tap **Remove** to drop a folder from the list. This does not change any files.
+1. Tap **+ Add folder**, choose a folder and allow access.
+2. Turn the switch on to hide its media, or off to show it again.
+3. Tap **×** to remove a folder from the list. This does not change any files.
 
 ## Limitations
 
 - On Android 11 and later, the storage root, the `Download` root and `Android/data` cannot be selected.
 - Some system folders, such as `DCIM` and `Pictures`, may reject or ignore `.nomedia`.
-- Gallery apps may take a while to reflect changes. Restarting the gallery app or the device can help.
+- Gallery apps may take a while to reflect changes.
