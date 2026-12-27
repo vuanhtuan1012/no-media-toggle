@@ -14,6 +14,18 @@ android {
         versionCode = 2
         versionName = "1.1"
     }
+    signingConfigs {
+        create("release") {
+            // Values come from GitHub Secrets; the keystore is never committed
+            System.getenv("KEYSTORE_FILE")?.let { storeFile = file(it) }
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = "nomedia"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.getByName("release") }
+    }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
